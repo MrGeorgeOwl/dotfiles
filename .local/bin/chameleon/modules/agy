@@ -1,0 +1,105 @@
+#!/usr/bin/env sh
+
+set -u
+
+if [ -z "${CHAMELEON_ROOT:-}" ]; then
+  MODULE_DIR="$(CDPATH= cd "$(dirname "$0")" && pwd)"
+  CHAMELEON_ROOT="$(CDPATH= cd "$MODULE_DIR/.." && pwd)"
+fi
+. "$CHAMELEON_ROOT/lib/common.sh"
+
+# Built-in colorScheme values accepted by Antigravity CLI settings.json.
+resolve_agy_color_scheme() {
+  case "$1" in
+    terminal|light|dark) printf '%s\n' "$1" ;;
+    solarized-light|'solarized light') printf 'solarized light\n' ;;
+    solarized-dark|'solarized dark') printf 'solarized dark\n' ;;
+    colorblind-friendly-light|'colorblind-friendly light') printf 'colorblind-friendly light\n' ;;
+    colorblind-friendly-dark|'colorblind-friendly dark') printf 'colorblind-friendly dark\n' ;;
+    tokyo-night|'tokyo night') printf 'tokyo night\n' ;;
+    *) return 1 ;;
+  esac
+}
+
+apply_agy() {
+  theme="$1"
+  agy_dir="$HOME/.gemini/antigravity-cli"
+
+  if ! command -v agy >/dev/null 2>&1 && [ ! -d "$agy_dir" ]; then
+    log_info "agy: not installed; nothing to do"
+    return 0
+  fi
+
+  mapped="$(theme_value agy "$theme")" || {
+    skip_module "agy: no colorScheme mapped for theme '$theme'; skipped"
+    return $?
+  }
+
+  color_scheme="$(resolve_agy_color_scheme "$mapped")" || {
+    fail_module "agy: unknown colorScheme '$mapped' for theme '$theme'"
+    return $?
+  }
+
+  if ! command -v python3 >/dev/null 2>&1; then
+    fail_module "agy: python3 is required to edit settings.json"
+    return $?
+  fi
+
+  if ! python3 - "$agy_dir/settings.json" "$color_scheme" <<'PY'
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+settings_path = Path(sys.argv[1]).resolve()
+color_scheme = sys.argv[2]
+
+try:
+    settings = json.loads(settings_path.read_text(encoding="utf-8"))
+except FileNotFoundError:
+    settings = {}
+if not isinstance(settings, dict):
+    sys.exit("settings.json is not a JSON object")
+
+if settings.get("colorScheme", "terminal") == color_scheme:
+    sys.exit(0)
+
+if color_scheme == "terminal":
+    settings.pop("colorScheme", None)
+else:
+    settings["colorScheme"] = color_scheme
+
+content = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+settings_path.parent.mkdir(parents=True, exist_ok=True)
+descriptor, temporary = tempfile.mkstemp(
+    dir=settings_path.parent, prefix=f".{settings_path.name}."
+)
+try:
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(content)
+    if settings_path.exists():
+        os.chmod(temporary, settings_path.stat().st_mode & 0o777)
+    os.replace(temporary, settings_path)
+except BaseException:
+    os.unlink(temporary)
+    raise
+PY
+  then
+    fail_module "agy: failed to update $agy_dir/settings.json"
+    return $?
+  fi
+
+  log_info "agy: applied '$color_scheme' for theme '$theme'"
+}
+
+main() {
+  if [ "${1:-}" != "apply" ] || [ "$#" -ne 2 ]; then
+    printf 'Usage: agy apply <theme>\n' >&2
+    return 2
+  fi
+
+  apply_agy "$2"
+}
+
+main "$@"

@@ -99,7 +99,7 @@ and `[theme.*]` tables in `~/.config/herdr/config.toml` with
 `herdr server reload-config` so running clients switch without a restart. It is
 a no-op when Herdr is not installed.
 
-Coding agents are configured per theme with `claude=`, `grok=` and `pi=`:
+Coding agents are configured per theme with `claude=`, `grok=`, `pi=` and `agy=`:
 
 - `claude=custom` installs `~/.config/chameleon/claude/<theme>.json` as the
   Claude Code theme `custom:chameleon`; `claude=light`, `dark` or another
@@ -121,6 +121,14 @@ Coding agents are configured per theme with `claude=`, `grok=` and `pi=`:
   `chameleon` in `/settings`, or one restart. Project-level or CLI theme
   overrides must also be removed. `PI_CODING_AGENT_DIR` overrides the agent
   directory (the login watcher must inherit it to target a non-default directory).
+- `agy=<scheme>` sets `colorScheme` in `~/.gemini/antigravity-cli/settings.json`
+  to one of Antigravity CLI's built-in schemes (`terminal`, `light`,
+  `solarized light`, `colorblind-friendly light`, `dark`, `solarized dark`,
+  `colorblind-friendly dark`, or `tokyo night`; hyphenated names such as
+  `solarized-light` and `solarized-dark` are normalized to the space-separated
+  values `agy` expects, and `terminal` clears the key to use its default).
+  Antigravity CLI has no custom theme support; `miasma` maps to
+  `solarized-dark` and `solarized-light` maps to `solarized-light`.
 
 These modules keep every other setting, write nothing when already current,
 and are a no-op when the agent is not installed.

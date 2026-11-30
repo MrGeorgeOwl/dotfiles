@@ -89,7 +89,7 @@ class WatchCLI(unittest.TestCase):
         shutil.copy2(ROOT / 'lib/common.sh', root / 'lib/common.sh')
         events = self.home / 'modules.log'
         names = ['ghostty', 'btop', 'nvim', 'herdr', 'claude', 'grok', 'pi',
-                 'desktop', 'wallpaper']
+                 'agy', 'desktop', 'wallpaper']
         for name in names:
             module = root / 'modules' / name
             module.write_text(f'#!/bin/sh\necho {name} >> "{events}"\n')
