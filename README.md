@@ -127,8 +127,8 @@ Coding agents are configured per theme with `claude=`, `grok=`, `pi=` and `agy=`
   `colorblind-friendly dark`, or `tokyo night`; hyphenated names such as
   `solarized-light` and `solarized-dark` are normalized to the space-separated
   values `agy` expects, and `terminal` clears the key to use its default).
-  Antigravity CLI has no custom theme support; `miasma` maps to
-  `solarized-dark` and `solarized-light` maps to `solarized-light`.
+  Antigravity CLI has no custom theme support, so every theme maps to
+  `terminal`, which follows the terminal's own palette.
 
 These modules keep every other setting, write nothing when already current,
 and are a no-op when the agent is not installed.

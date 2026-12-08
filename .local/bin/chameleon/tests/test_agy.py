@@ -25,6 +25,7 @@ class AgyCLI(unittest.TestCase):
         self.settings = self.agent / 'settings.json'
         self.config = self.home / '.config/chameleon'
         shutil.copytree(CONFIG / 'themes', self.config / 'themes')
+        (self.config / 'themes/miasma.conf').write_text('agy=solarized-dark\n')
         self.env = dict(os.environ, HOME=str(self.home), PATH=str(self.bin),
                         CHAMELEON_ROOT=str(ROOT))
 
@@ -33,19 +34,16 @@ class AgyCLI(unittest.TestCase):
                               env=dict(self.env, CHAMELEON_FOLLOW_APPEARANCE='1'),
                               capture_output=True, text=True, timeout=10)
 
-    def test_switches_theme_and_keeps_other_settings(self):
+    def test_shipped_themes_follow_terminal_and_keep_other_settings(self):
+        shutil.copy(CONFIG / 'themes/miasma.conf', self.config / 'themes')
         self.agent.mkdir(parents=True)
         original = {'agentMode': 'auto', 'notifications': True}
-        self.settings.write_text(json.dumps(original))
-        for theme, expected in [('miasma', 'solarized dark'),
-                                ('solarized-light', 'solarized light'),
-                                ('dayfox', 'light'),
-                                ('latch', 'light')]:
+        for theme in ('miasma', 'solarized-light', 'dayfox', 'latch'):
             with self.subTest(theme=theme):
+                self.settings.write_text(json.dumps(dict(original, colorScheme='dark')))
                 result = self.apply(theme)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(json.loads(self.settings.read_text()),
-                                 dict(original, colorScheme=expected))
+                self.assertEqual(json.loads(self.settings.read_text()), original)
         self.assertFalse((self.config / 'current').exists())
 
     def test_creates_new_settings_with_owner_only_permissions(self):
@@ -126,10 +124,10 @@ class AgyCLI(unittest.TestCase):
     def test_updates_existing_config_dir_without_binary_in_path(self):
         (self.bin / 'agy').unlink()
         self.agent.mkdir(parents=True)
-        result = self.apply('solarized-light')
+        result = self.apply('miasma')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(self.settings.read_text()),
-                         {'colorScheme': 'solarized light'})
+                         {'colorScheme': 'solarized dark'})
 
     def test_uninstalled_agent_is_a_noop(self):
         (self.bin / 'agy').unlink()
