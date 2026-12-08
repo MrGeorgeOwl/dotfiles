@@ -7,8 +7,9 @@ Central storage for reusable agent assets.
 - `skills/` contains agent-agnostic skills gathered from Codex and Claude.
 - `codex/` contains Codex-specific defaults.
 - `claude/` contains Claude-specific defaults, including `CLAUDE.md`.
-- `codex/AGENTS.md` and `claude/CLAUDE.md` hold the same engineering rules; keep them in sync.
-  `~/.codex/AGENTS.md` and `~/.claude/CLAUDE.md` are symlinks to them.
+- `antigravity/` contains Antigravity-specific defaults, including `AGENTS.md`.
+- `codex/AGENTS.md`, `claude/CLAUDE.md`, and `antigravity/AGENTS.md` hold the same engineering rules; keep them in sync.
+  `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, and `~/.gemini/AGENTS.md` are symlinks to them.
 - `claude/commands/` contains Claude slash-command prompts.
 - `../.pi/` contains Pi configuration for `~/.pi/` (for example, web-search provider settings).
 
