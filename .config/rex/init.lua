@@ -6,3 +6,8 @@ for direction, key in pairs(focus_keys) do
   rex.unbind("alt+cmd+" .. direction)
   rex.bind("cmd+[" .. key .. "]", action)
 end
+
+rex.bind("cmd+g", "session.switch")
+
+rex.unbind("cmd+/")
+rex.bind("cmd+b", "client.sidebar.toggle")
